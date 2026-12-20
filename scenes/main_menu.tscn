@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://cl1kqoij6f8p0"]
+
+[ext_resource type="Script" uid="uid://b88vievtv2oig" path="res://scripts/main_menu.gd" id="1_l6cm7"]
+
+[node name="MainMenu" type="Control" unique_id=1478704395]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_l6cm7")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1063746722]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043137256, 0.05882353, 0.101960786, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1764541912]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=6657061]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=386733195]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "SOLENOID"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=112981735]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="ButtonGame" type="Button" parent="CenterContainer/VBoxContainer" unique_id=555279548]
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+text = "Start new game"
+
+[node name="ButtonExit" type="Button" parent="CenterContainer/VBoxContainer" unique_id=371020415]
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 2
+text = "Exit"
+
+[connection signal="pressed" from="CenterContainer/VBoxContainer/ButtonGame" to="." method="_on_button_game_pressed"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/ButtonExit" to="." method="_on_button_exit_pressed"]
