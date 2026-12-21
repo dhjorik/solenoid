@@ -39,7 +39,7 @@ text = "SOLENOID"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="CenterContainer/VBoxContainer" unique_id=112981735]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
 [node name="ButtonGame" type="Button" parent="CenterContainer/VBoxContainer" unique_id=555279548]

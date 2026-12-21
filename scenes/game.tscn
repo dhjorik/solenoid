@@ -5,16 +5,16 @@
 [ext_resource type="Script" uid="uid://bkpplle07b2wu" path="res://scripts/ball.gd" id="3_lnu2h"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u78nr"]
-size = Vector2(20, 1280)
+size = Vector2(20, 720)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t7ia2"]
-size = Vector2(20, 1280)
+size = Vector2(20, 720)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8cj0n"]
-size = Vector2(720, 20)
+size = Vector2(880, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ra4b1"]
-size = Vector2(720, 40)
+size = Vector2(880, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_acptx"]
 size = Vector2(120, 24)
@@ -28,8 +28,8 @@ script = ExtResource("1_uwrxv")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 720.0
-offset_bottom = 1280.0
+offset_right = 1280.0
+offset_bottom = 720.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.043137256, 0.05882353, 0.101960786, 1)
@@ -37,27 +37,27 @@ color = Color(0.043137256, 0.05882353, 0.101960786, 1)
 [node name="Walls" type="StaticBody2D" parent="." unique_id=1480404409]
 
 [node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=575572969]
-position = Vector2(10, 640)
+position = Vector2(200, 360)
 shape = SubResource("RectangleShape2D_u78nr")
 
 [node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=318948104]
-position = Vector2(710, 640)
+position = Vector2(1080, 360)
 shape = SubResource("RectangleShape2D_t7ia2")
 
 [node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=1943518080]
-position = Vector2(360, 10)
+position = Vector2(640, 10)
 shape = SubResource("RectangleShape2D_8cj0n")
 
 [node name="DeathZone" type="Area2D" parent="." unique_id=2046372017]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone" unique_id=1124766739]
-position = Vector2(360, 1320)
+position = Vector2(640, 760)
 shape = SubResource("RectangleShape2D_ra4b1")
 
 [node name="BricksContainer" type="Node2D" parent="." unique_id=371742762]
 
 [node name="Paddle" type="CharacterBody2D" parent="." unique_id=529657301]
-position = Vector2(360, 1140)
+position = Vector2(640, 620)
 script = ExtResource("2_yqjtg")
 
 [node name="Visual" type="ColorRect" parent="Paddle" unique_id=1516246444]
@@ -70,7 +70,7 @@ offset_bottom = 12.0
 shape = SubResource("RectangleShape2D_acptx")
 
 [node name="Ball" type="CharacterBody2D" parent="." unique_id=1110749312]
-position = Vector2(360, 1080)
+position = Vector2(640, 560)
 script = ExtResource("3_lnu2h")
 
 [node name="Visual" type="ColorRect" parent="Ball" unique_id=2127685169]
@@ -85,27 +85,57 @@ shape = SubResource("CircleShape2D_u78nr")
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1235286822]
 
 [node name="LivesLabel" type="Label" parent="HUD" unique_id=1121956708]
-offset_left = 24.0
-offset_top = 36.0
-offset_right = 64.0
-offset_bottom = 59.0
+offset_left = 220.0
+offset_top = 18.0
+offset_right = 318.0
+offset_bottom = 57.0
 theme_override_font_sizes/font_size = 28
 text = "Lives: 3"
 
 [node name="LevelLabel" type="Label" parent="HUD" unique_id=1167184986]
-offset_left = 280.0
-offset_top = 36.0
-offset_right = 338.0
-offset_bottom = 59.0
+offset_left = 595.0
+offset_top = 18.0
+offset_right = 696.0
+offset_bottom = 57.0
 theme_override_font_sizes/font_size = 28
 text = "Level: 1"
 
 [node name="ScoreLabel" type="Label" parent="HUD" unique_id=1460832077]
-offset_left = 520.0
-offset_top = 36.0
-offset_right = 581.0
-offset_bottom = 59.0
+offset_left = 920.0
+offset_top = 18.0
+offset_right = 1025.0
+offset_bottom = 57.0
 theme_override_font_sizes/font_size = 28
 text = "Score: 0"
+
+[node name="LeftBannerSlot" type="Control" parent="HUD" unique_id=355961463]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 16.0
+offset_right = 188.0
+offset_bottom = 456.0
+
+[node name="RightBannerSlot" type="Control" parent="HUD" unique_id=1032538390]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 1092.0
+offset_top = 16.0
+offset_right = 1268.0
+offset_bottom = 456.0
+
+[node name="BtnLeft" type="Button" parent="HUD" unique_id=1790753476]
+offset_left = 12.0
+offset_top = 476.0
+offset_right = 188.0
+offset_bottom = 704.0
+text = "<"
+
+[node name="BtnRight" type="Button" parent="HUD" unique_id=2035375867]
+offset_left = 1092.0
+offset_top = 476.0
+offset_right = 1268.0
+offset_bottom = 704.0
+text = ">"
 
 [connection signal="body_entered" from="DeathZone" to="." method="_on_death_zone_body_entered"]

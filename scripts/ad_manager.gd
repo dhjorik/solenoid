@@ -1,49 +1,62 @@
 extends Node
 
-# ID DI TEST UFFICIALI DI GOOGLE (Sostituiscili con i tuoi quando pubblichi!)
-const ANDROID_BANNER_ID := "ca-app-pub-3940256099942544/6300978111"
+const ANDROID_BANNER_LEFT_ID := "ca-app-pub-3940256099942544/6300978111"
+const ANDROID_BANNER_RIGHT_ID := "ca-app-pub-3940256099942544/6300978111"
 const ANDROID_INTERSTITIAL_ID := "ca-app-pub-3940256099942544/1033173712"
 
-const IOS_BANNER_ID := "ca-app-pub-3940256099942544/2934735716"
+const IOS_BANNER_LEFT_ID := "ca-app-pub-3940256099942544/2934735716"
+const IOS_BANNER_RIGHT_ID := "ca-app-pub-3940256099942544/2934735716"
 const IOS_INTERSTITIAL_ID := "ca-app-pub-3940256099942544/4411468910"
 
-var _ad_view: AdView
+var _banner_left: AdView
+var _banner_right: AdView
 var _interstitial_ad: InterstitialAd
 var _is_mobile: bool = false
 
 func _ready() -> void:
 	_is_mobile = OS.get_name() in ["Android", "iOS"]
 	if not _is_mobile:
-		print("AdManager: Modalità PC (simulazione pubblicità attiva)")
+		print("AdManager: Modalità PC (simulazione banner laterali)")
 		return
 	
-	# Inizializza l'SDK di Mobile Ads
 	MobileAds.initialize()
 	load_interstitial()
 
-# --- BANNER (Riquadro in basso) ---
-func show_banner() -> void:
+func show_side_banners(left_rect: Rect2, right_rect: Rect2) -> void:
 	if not _is_mobile:
 		return
 	
-	if _ad_view == null:
-		var unit_id = ANDROID_BANNER_ID if OS.get_name() == "Android" else IOS_BANNER_ID
-		var ad_size = AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(AdSize.FULL_WIDTH)
-		_ad_view = AdView.new(unit_id, ad_size, AdPosition.BOTTOM)
-		_ad_view.load_ad(AdRequest.new())
+	var is_android := OS.get_name() == "Android"
+	var left_id := ANDROID_BANNER_LEFT_ID if is_android else IOS_BANNER_LEFT_ID
+	var right_id := ANDROID_BANNER_RIGHT_ID if is_android else IOS_BANNER_RIGHT_ID
+	
+	# Dimensione verticale/rettangolare adattata alla colonna laterale
+	var left_size := AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(int(left_rect.size.x))
+	var right_size := AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(int(right_rect.size.x))
+	
+	if _banner_left == null:
+		_banner_left = AdView.new(left_id, left_size, AdPosition.TOP_LEFT)
+		_banner_left.load_ad(AdRequest.new())
 	else:
-		_ad_view.show()
+		_banner_left.show()
+		
+	if _banner_right == null:
+		_banner_right = AdView.new(right_id, right_size, AdPosition.TOP_RIGHT)
+		_banner_right.load_ad(AdRequest.new())
+	else:
+		_banner_right.show()
 
-func hide_banner() -> void:
-	if _ad_view != null:
-		_ad_view.hide()
+func hide_side_banners() -> void:
+	if _banner_left != null:
+		_banner_left.hide()
+	if _banner_right != null:
+		_banner_right.hide()
 
-# --- INTERSTITIAL (Schermo intero tra un livello e l'altro) ---
 func load_interstitial() -> void:
 	if not _is_mobile:
 		return
 		
-	var unit_id = ANDROID_INTERSTITIAL_ID if OS.get_name() == "Android" else IOS_INTERSTITIAL_ID
+	var unit_id := ANDROID_INTERSTITIAL_ID if OS.get_name() == "Android" else IOS_INTERSTITIAL_ID
 	var load_callback := InterstitialAdLoadCallback.new()
 	load_callback.on_ad_loaded = func(ad: InterstitialAd):
 		_interstitial_ad = ad
@@ -54,14 +67,13 @@ func load_interstitial() -> void:
 
 func show_interstitial(on_finished: Callable) -> void:
 	if not _is_mobile or _interstitial_ad == null:
-		print("AdManager: Interstitial non disponibile, procedo subito.")
 		on_finished.call()
 		return
 	
 	var content_callback := FullScreenContentCallback.new()
 	content_callback.on_ad_dismissed_full_screen_content = func():
 		_interstitial_ad = null
-		load_interstitial() # Precarica la prossima pubblicità
+		load_interstitial()
 		on_finished.call()
 	content_callback.on_ad_failed_to_show_full_screen_content = func(_error):
 		_interstitial_ad = null
