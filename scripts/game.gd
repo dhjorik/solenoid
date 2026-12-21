@@ -4,13 +4,26 @@ const ARENA_LEFT := 210.0
 const ARENA_RIGHT := 1070.0
 const ARENA_WIDTH := ARENA_RIGHT - ARENA_LEFT # 860 px
 
-var lives: int = 3
+enum Difficulty { EASY, MEDIUM, HARD, NIGHTMARE }
+
+# Mappa delle texture dei background
+const BG_TEXTURES = {
+	Difficulty.EASY: preload("res://assets/backgrounds/bg_easy.jpg"),
+	Difficulty.MEDIUM: preload("res://assets/backgrounds/bg_medium.jpg"),
+	Difficulty.HARD: preload("res://assets/backgrounds/bg_hard.jpg"),
+	Difficulty.NIGHTMARE: preload("res://assets/backgrounds/bg_nightmare.jpg")
+}
+
 var level: int = 1
+var current_difficulty: Difficulty = Difficulty.EASY
+
+var lives: int = 3
 var score: int = 0
 var ball_start_pos: Vector2
 
 var is_game_over: bool = false
 
+@onready var background: TextureRect = $Background
 @onready var ball: CharacterBody2D = $Ball
 @onready var paddle: CharacterBody2D = $Paddle
 @onready var bricks_container: Node2D = $BricksContainer
@@ -41,23 +54,59 @@ func _ready() -> void:
 	)
 	
 	update_hud()
-	spawn_level(level)
-	ball.launch()
+	setup_level(level)
 
 func _exit_tree() -> void:
 	AdManager.hide_side_banners()
 
+func determine_difficulty(lvl: int) -> Difficulty:
+	if lvl % 50 == 0:
+		return Difficulty.NIGHTMARE
+	elif lvl % 10 == 0:
+		return Difficulty.HARD
+	else:
+		# A caso tra Easy (Blu) e Medium (Verde)
+		return Difficulty.EASY if randf() < 0.5 else Difficulty.MEDIUM
+		
 func update_hud() -> void:
 	lives_label.text = "Vite: %d" % lives
 	level_label.text = "Livello: %d" % level
 	score_label.text = "Punti: %d" % score
 
-func spawn_level(current_level: int) -> void:
+func setup_level(lvl: int) -> void:
+	current_difficulty = determine_difficulty(lvl)
+	
+	# Aggiorna il background in base alla difficoltà
+	if BG_TEXTURES.has(current_difficulty):
+		background.texture = BG_TEXTURES[current_difficulty]
+	
+	spawn_level(lvl, current_difficulty)
+	ball.global_position = ball_start_pos
+	ball.launch()
+
+func spawn_level(lvl: int, diff: Difficulty) -> void:
 	for child in bricks_container.get_children():
 		child.queue_free()
-	
-	var rows := 3 + mini(current_level, 4)
+
+	# Configura la griglia in base alla difficoltà
+	var rows := 3
 	var cols := 8
+	var base_color: Color
+
+	match diff:
+		Difficulty.EASY:
+			rows = 3 + mini(lvl % 10, 2)
+			base_color = Color(0.1, 0.5, 1.0) # Blu neon
+		Difficulty.MEDIUM:
+			rows = 4 + mini(lvl % 10, 2)
+			base_color = Color(0.1, 0.9, 0.2) # Verde neon
+		Difficulty.HARD:
+			rows = 6
+			base_color = Color(1.0, 0.85, 0.0) # Giallo neon
+		Difficulty.NIGHTMARE:
+			rows = 7
+			base_color = Color(1.0, 0.1, 0.1) # Rosso incubo
+
 	var brick_width := 92.0
 	var brick_height := 30.0
 	var spacing := 12.0
@@ -77,7 +126,13 @@ func spawn_level(current_level: int) -> void:
 			var visual := ColorRect.new()
 			visual.size = Vector2(brick_width, brick_height)
 			visual.position = -visual.size * 0.5
-			visual.color = Color.from_hsv(fmod((r * 0.12 + current_level * 0.2), 1.0), 0.75, 0.95)
+
+			# Variazione di tonalità basata sul colore predominante della difficoltà
+			var hue_shift := fmod(r * 0.06 + c * 0.02, 0.15) - 0.075
+			var h := fmod(base_color.h + hue_shift + 1.0, 1.0)
+			var s := base_color.s
+			var v := clampf(base_color.v * (1.0 - r * 0.05), 0.0, 1.0)
+			visual.color = Color.from_hsv(h, s, v)
 			brick.add_child(visual)
 			
 			var shape := CollisionShape2D.new()
@@ -102,9 +157,7 @@ func next_level() -> void:
 	
 	AdManager.show_interstitial(func():
 		update_hud()
-		spawn_level(level)
-		ball.global_position = ball_start_pos
-		ball.launch()
+		setup_level(level)
 	)
 
 func _on_death_zone_body_entered(body: Node2D) -> void:
