@@ -3,12 +3,40 @@ extends CharacterBody2D
 @export var speed: float = 520.0
 @export var launch_delay: float = 1.0
 @export var paddle_rehit_cooldown: float = 0.06
+@export var trail_length: int = 14
 
+var trail_line: Line2D
 var is_active: bool = false
+
+var _trail_points: Array[Vector2] = []
 var _launch_token: int = 0
 var _paddle_cooldown: float = 0.0
 
+func _ready() -> void:
+	# Crea dinamicamente la linea per l'effetto scia
+	trail_line = Line2D.new()
+	trail_line.width = 16.0
+	
+	# Curva di larghezza: sottile in coda, spessa vicino alla pallina
+	var curve := Curve.new()
+	curve.add_point(Vector2(0.0, 0.15))
+	curve.add_point(Vector2(1.0, 1.0))
+	trail_line.width_curve = curve
+	
+	# Sfumatura di colore: dal trasparente al ciano neon vibrante
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.0, 0.9, 1.0, 0.0))  # Coda trasparente
+	gradient.set_color(1, Color(0.2, 0.95, 1.0, 0.75)) # Testa luminosa
+	trail_line.gradient = gradient
+	
+	# Rendering in coordinate globali
+	trail_line.top_level = true
+	add_child(trail_line)
+
 func launch(delay: float = -1.0) -> void:
+	_trail_points.clear()
+	trail_line.points = PackedVector2Array([])
+	
 	var wait_time := launch_delay if delay < 0.0 else delay
 	stop()
 	_launch_token += 1
@@ -37,6 +65,9 @@ func stop() -> void:
 	is_active = false
 	_paddle_cooldown = 0.0
 	velocity = Vector2.ZERO
+	_trail_points.clear()
+	if trail_line:
+		trail_line.points = PackedVector2Array([])
 
 func _get_shape_half_extent(node: Node2D, axis: String) -> float:
 	var shape_node := node.get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -52,10 +83,19 @@ func _get_shape_half_extent(node: Node2D, axis: String) -> float:
 	
 func _physics_process(delta: float) -> void:
 	if not is_active:
+		if trail_line and _trail_points.size() > 0:
+			_trail_points.clear()
+			trail_line.points = PackedVector2Array([])
 		return
 	
 	if _paddle_cooldown > 0.0:
 		_paddle_cooldown = maxf(0.0, _paddle_cooldown - delta)
+
+# Aggiorna i punti della scia
+	_trail_points.append(global_position)
+	if _trail_points.size() > trail_length:
+		_trail_points.remove_at(0)
+	trail_line.points = PackedVector2Array(_trail_points)
 
 	var collision = move_and_collide(velocity * delta)
 	if collision == null:

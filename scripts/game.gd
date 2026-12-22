@@ -3,6 +3,9 @@ extends Node2D
 const ARENA_LEFT := 210.0
 const ARENA_RIGHT := 1070.0
 const ARENA_WIDTH := ARENA_RIGHT - ARENA_LEFT # 860 px
+const ARENA_BG_WIDTH := ARENA_WIDTH + 20
+const ARENA_BG_HEIGHT := 720
+const ARENA_BG_SIZE := Vector2i(ARENA_BG_WIDTH, ARENA_BG_HEIGHT)
 
 enum Difficulty { EASY, MEDIUM, HARD, NIGHTMARE }
 
@@ -20,10 +23,13 @@ var current_difficulty: Difficulty = Difficulty.EASY
 var lives: int = 3
 var score: int = 0
 var ball_start_pos: Vector2
+var paddle_start_pos: Vector2
 
 var is_game_over: bool = false
 
-@onready var background: TextureRect = $Background
+@onready var background_grey: TextureRect = $BackgroundGrey
+@onready var arena_background: TextureRect = $ArenaBackground
+
 @onready var ball: CharacterBody2D = $Ball
 @onready var paddle: CharacterBody2D = $Paddle
 @onready var bricks_container: Node2D = $BricksContainer
@@ -37,6 +43,7 @@ var is_game_over: bool = false
 
 func _ready() -> void:
 	ball_start_pos = ball.global_position
+	paddle_start_pos = paddle.global_position
 	
 	# Pressione continua per i pulsanti touch Sinistra / Destra
 	btn_left.button_down.connect(func(): paddle.set_left_pressed(true))
@@ -59,6 +66,20 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	AdManager.hide_side_banners()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if is_game_over:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE or event.keycode == KEY_BACK:
+			get_viewport().set_input_as_handled()
+			return_to_main_menu()
+
+func return_to_main_menu() -> void:
+	is_game_over = true
+	ball.stop()
+	AdManager.hide_side_banners()
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/main_menu.tscn")
+
 func determine_difficulty(lvl: int) -> Difficulty:
 	if lvl % 50 == 0:
 		return Difficulty.NIGHTMARE
@@ -75,14 +96,10 @@ func update_hud() -> void:
 
 func setup_level(lvl: int) -> void:
 	current_difficulty = determine_difficulty(lvl)
-	
-	# Aggiorna il background in base alla difficoltà
-	if BG_TEXTURES.has(current_difficulty):
-		background.texture = BG_TEXTURES[current_difficulty]
+	apply_arena_background(current_difficulty)
 	
 	spawn_level(lvl, current_difficulty)
-	ball.global_position = ball_start_pos
-	ball.launch()
+	reset_paddle_and_ball()
 
 func spawn_level(lvl: int, diff: Difficulty) -> void:
 	for child in bricks_container.get_children():
@@ -96,15 +113,19 @@ func spawn_level(lvl: int, diff: Difficulty) -> void:
 	match diff:
 		Difficulty.EASY:
 			rows = 3 + mini(lvl % 10, 2)
+			cols = 4
 			base_color = Color(0.1, 0.5, 1.0) # Blu neon
 		Difficulty.MEDIUM:
 			rows = 4 + mini(lvl % 10, 2)
+			cols = 5
 			base_color = Color(0.1, 0.9, 0.2) # Verde neon
 		Difficulty.HARD:
 			rows = 6
+			cols = 7
 			base_color = Color(1.0, 0.85, 0.0) # Giallo neon
 		Difficulty.NIGHTMARE:
 			rows = 7
+			cols = 8
 			base_color = Color(1.0, 0.1, 0.1) # Rosso incubo
 
 	var brick_width := 92.0
@@ -171,11 +192,47 @@ func lose_life() -> void:
 	update_hud()
 	
 	if lives <= 0:
-		is_game_over = true
-		ball.stop()
-		AdManager.hide_side_banners()
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/main_menu.tscn")
-		# get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+		return_to_main_menu()
 	else:
-		ball.global_position = ball_start_pos
-		ball.launch()
+		reset_paddle_and_ball()
+
+func reset_paddle_and_ball() -> void:
+	# Riposiziona e azzera il paddle
+	paddle.global_position = paddle_start_pos
+	paddle.velocity = Vector2.ZERO
+	if paddle.has_method("_cancel_drag"):
+		paddle._cancel_drag()
+	
+	# Riposiziona e lancia la palla
+	ball.global_position = ball_start_pos
+	ball.launch()
+
+func apply_arena_background(diff: Difficulty) -> void:
+	if arena_background == null or not BG_TEXTURES.has(diff):
+		return
+	
+	var source_texture: Texture2D = BG_TEXTURES[diff]
+	var tex_size := source_texture.get_size()
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return
+	
+	# Scala proporzionale per coprire almeno l'altezza 720 mantenendo la porzione centrale
+	var target_ratio := float(ARENA_BG_SIZE.x) / float(ARENA_BG_SIZE.y)
+	var crop_w := tex_size.x
+	var crop_h := tex_size.y
+	
+	if tex_size.x / tex_size.y > target_ratio:
+		crop_w = tex_size.y * target_ratio
+	else:
+		crop_h = tex_size.x / target_ratio
+	
+	var crop_x := (tex_size.x - crop_w) * 0.5
+	var crop_y := (tex_size.y - crop_h) * 0.5
+	
+	var atlas := AtlasTexture.new()
+	atlas.atlas = source_texture
+	atlas.region = Rect2(crop_x, crop_y, crop_w, crop_h)
+	# Evita aloni dai pixel adiacenti quando l'AtlasTexture viene scalato
+	atlas.filter_clip = true
+	
+	arena_background.texture = atlas

@@ -1,8 +1,15 @@
 [gd_scene format=3 uid="uid://bs54757vq0q5o"]
 
 [ext_resource type="Script" uid="uid://d32g4r63723oy" path="res://scripts/game.gd" id="1_uwrxv"]
+[ext_resource type="Texture2D" uid="uid://b46odp6bkg0w1" path="res://assets/backgrounds/bg_game.jpg" id="2_lbhrr"]
 [ext_resource type="Script" uid="uid://dsmoc0vcn2ivv" path="res://scripts/paddle.gd" id="2_yqjtg"]
 [ext_resource type="Script" uid="uid://bkpplle07b2wu" path="res://scripts/ball.gd" id="3_lnu2h"]
+[ext_resource type="Texture2D" uid="uid://cwvgm7vvs0ett" path="res://assets/ui/arrow_left.png" id="5_p57ef"]
+[ext_resource type="Texture2D" uid="uid://cggqgvft4sqag" path="res://assets/ui/arrow_right.png" id="6_u5sy4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iywne"]
+atlas = ExtResource("2_lbhrr")
+region = Rect2(200, 0, 880, 720)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u78nr"]
 size = Vector2(20, 720)
@@ -24,7 +31,7 @@ size = Vector2(120, 24)
 [node name="Game" type="Node2D" unique_id=381485451]
 script = ExtResource("1_uwrxv")
 
-[node name="Background" type="TextureRect" parent="." unique_id=1582229508]
+[node name="BackgroundGrey" type="TextureRect" parent="." unique_id=1582229508]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -32,6 +39,17 @@ offset_right = 1280.0
 offset_bottom = 720.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_lbhrr")
+expand_mode = 1
+
+[node name="ArenaBackground" type="TextureRect" parent="." unique_id=104360984]
+clip_contents = true
+offset_left = 200.0
+offset_right = 1080.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_iywne")
 expand_mode = 1
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=1480404409]
@@ -128,14 +146,17 @@ offset_bottom = 456.0
 offset_left = 12.0
 offset_top = 476.0
 offset_right = 188.0
-offset_bottom = 704.0
-text = "<"
+offset_bottom = 652.0
+icon = ExtResource("5_p57ef")
+icon_alignment = 1
+expand_icon = true
 
 [node name="BtnRight" type="Button" parent="HUD" unique_id=2035375867]
 offset_left = 1092.0
 offset_top = 476.0
 offset_right = 1268.0
-offset_bottom = 704.0
-text = ">"
+offset_bottom = 652.0
+icon = ExtResource("6_u5sy4")
+expand_icon = true
 
 [connection signal="body_entered" from="DeathZone" to="." method="_on_death_zone_body_entered"]
