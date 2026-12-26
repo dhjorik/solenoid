@@ -66,5 +66,7 @@ custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "Exit"
 
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=918131308]
+
 [connection signal="pressed" from="CenterContainer/VBoxContainer/ButtonGame" to="." method="_on_button_game_pressed"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/ButtonExit" to="." method="_on_button_exit_pressed"]

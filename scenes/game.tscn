@@ -88,7 +88,7 @@ offset_bottom = 12.0
 shape = SubResource("RectangleShape2D_acptx")
 
 [node name="Ball" type="CharacterBody2D" parent="." unique_id=1110749312]
-position = Vector2(640, 560)
+position = Vector2(640, 595)
 script = ExtResource("3_lnu2h")
 
 [node name="Visual" type="ColorRect" parent="Ball" unique_id=2127685169]
