@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Solenoid"
-run/main_scene="uid://cl1kqoij6f8p0"
+run/main_scene="uid://si34e6toj1nt"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
 
 AdManager="*uid://2mgku2vnbeh5"
+AppState="*uid://dks7qixo5hybo"
 
 [display]
 

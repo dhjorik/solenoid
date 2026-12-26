@@ -8,8 +8,7 @@ func _ready() -> void:
 	# Nasconde il tasto Esci su iOS (policy Apple)
 	if OS.get_name() == "iOS":
 		$CenterContainer/VBoxContainer/ButtonExit.visible = false
-	
-	_animate_logo()
+
 	_apply_button_styles()
 
 func _apply_button_styles() -> void:
@@ -33,14 +32,6 @@ func _make_stylebox(bg_color: Color, border_color: Color, border_width: int) -> 
 	sb.set_corner_radius_all(8)
 	sb.set_content_margin_all(14)
 	return sb
-
-func _animate_logo() -> void:
-	if title_logo == null:
-		return
-	title_logo.pivot_offset = title_logo.size * 0.5
-	var tween := create_tween().set_loops()
-	tween.tween_property(title_logo, "scale", Vector2(1.02, 1.02), 1.6).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(title_logo, "scale", Vector2(1.0, 1.0), 1.6).set_trans(Tween.TRANS_SINE)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _is_back_or_escape(event):
