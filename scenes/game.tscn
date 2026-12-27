@@ -4,8 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://b46odp6bkg0w1" path="res://assets/backgrounds/bg_game.jpg" id="2_lbhrr"]
 [ext_resource type="Script" uid="uid://dsmoc0vcn2ivv" path="res://scripts/paddle.gd" id="2_yqjtg"]
 [ext_resource type="Script" uid="uid://bkpplle07b2wu" path="res://scripts/ball.gd" id="3_lnu2h"]
+[ext_resource type="Texture2D" uid="uid://djtkmjnswmo3p" path="res://assets/sprites/tesla_paddle.png" id="4_u5sy4"]
 [ext_resource type="Texture2D" uid="uid://cwvgm7vvs0ett" path="res://assets/ui/arrow_left.png" id="5_p57ef"]
 [ext_resource type="Texture2D" uid="uid://cggqgvft4sqag" path="res://assets/ui/arrow_right.png" id="6_u5sy4"]
+[ext_resource type="AudioStream" uid="uid://b341ehn535oy" path="res://assets/audio/tesla_hit.mp3" id="8_0tnpc"]
+[ext_resource type="AudioStream" uid="uid://dyt74qopojmey" path="res://assets/audio/brick_hit.mp3" id="9_vtaks"]
+[ext_resource type="AudioStream" uid="uid://dwx4u2at8ba73" path="res://assets/audio/tesla_fail.mp3" id="10_vtaks"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iywne"]
 atlas = ExtResource("2_lbhrr")
@@ -78,11 +82,18 @@ shape = SubResource("RectangleShape2D_ra4b1")
 position = Vector2(640, 620)
 script = ExtResource("2_yqjtg")
 
-[node name="Visual" type="ColorRect" parent="Paddle" unique_id=1516246444]
+[node name="TextureRect" type="TextureRect" parent="Paddle" unique_id=1208301780]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -60.0
-offset_top = -12.0
+offset_top = -15.0
 offset_right = 60.0
-offset_bottom = 12.0
+offset_bottom = 15.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_u5sy4")
+expand_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Paddle" unique_id=1664155670]
 shape = SubResource("RectangleShape2D_acptx")
@@ -158,5 +169,14 @@ offset_right = 1268.0
 offset_bottom = 652.0
 icon = ExtResource("6_u5sy4")
 expand_icon = true
+
+[node name="AudioTeslaHit" type="AudioStreamPlayer" parent="." unique_id=1359006844]
+stream = ExtResource("8_0tnpc")
+
+[node name="AudioBrickHit" type="AudioStreamPlayer" parent="." unique_id=1873947220]
+stream = ExtResource("9_vtaks")
+
+[node name="AudioTeslaFail" type="AudioStreamPlayer" parent="." unique_id=1189607068]
+stream = ExtResource("10_vtaks")
 
 [connection signal="body_entered" from="DeathZone" to="." method="_on_death_zone_body_entered"]

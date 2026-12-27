@@ -41,9 +41,15 @@ var is_game_over: bool = false
 @onready var left_banner_slot: Control = $HUD/LeftBannerSlot
 @onready var right_banner_slot: Control = $HUD/RightBannerSlot
 
+const TESLA_FAIL_PATH := "res://assets/audio/tesla_fail.wav"
+@onready var audio_tesla_fail: AudioStreamPlayer = $AudioTeslaFail
+
 func _ready() -> void:
 	ball_start_pos = ball.global_position
 	paddle_start_pos = paddle.global_position
+
+	if audio_tesla_fail != null and audio_tesla_fail.stream == null and ResourceLoader.exists(TESLA_FAIL_PATH):
+		audio_tesla_fail.stream = load(TESLA_FAIL_PATH)
 	
 	# Pressione continua per i pulsanti touch Sinistra / Destra
 	btn_left.button_down.connect(func(): paddle.set_left_pressed(true))
@@ -169,6 +175,10 @@ func on_brick_hit(brick: Node) -> void:
 	score += 100
 	update_hud()
 	
+	# Riproduce il suono metallico d'impatto/distruzione
+	if has_node("AudioBrickHit"):
+		$AudioBrickHit.play()
+	
 	if bricks_container.get_child_count() <= 1:
 		next_level()
 
@@ -183,7 +193,13 @@ func next_level() -> void:
 
 func _on_death_zone_body_entered(body: Node2D) -> void:
 	if body == ball and not is_game_over:
+		_play_tesla_fail()
 		lose_life()
+
+func _play_tesla_fail() -> void:
+	if audio_tesla_fail != null and audio_tesla_fail.stream != null:
+		audio_tesla_fail.stop()
+		audio_tesla_fail.play()
 
 func lose_life() -> void:
 	if is_game_over:

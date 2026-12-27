@@ -23,6 +23,8 @@ extends CharacterBody2D
 @export var drag_zone_min_x: float = 200.0
 @export var drag_zone_max_x: float = 1080.0
 
+@onready var sprite: Sprite2D = $Sprite2D # Assegna qui paddle_tesla.png
+
 var hold_left: bool = false
 var hold_right: bool = false
 
@@ -30,11 +32,25 @@ var _start_y: float
 var _is_dragging: bool = false
 var _active_touch_index: int = -1
 var _drag_target_x: float = 0.0
+var _electric_tween: Tween
 
 func _ready() -> void:
 	add_to_group("paddle")
 	_start_y = global_position.y
 	_drag_target_x = global_position.x
+
+func trigger_electric_discharge() -> void:
+	# Effetto visivo di scarica elettrica: flash azzurro/bianco neon intenso e ritorno
+	if _electric_tween and _electric_tween.is_valid():
+		_electric_tween.kill()
+		
+	if sprite:
+		sprite.modulate = Color(2.5, 3.5, 5.0, 1.0) # Sovraesposizione elettrica neon
+		_electric_tween = create_tween()
+		# Micro-vibrazione elettrica rapida
+		_electric_tween.tween_property(sprite, "modulate", Color(1.8, 2.8, 4.0, 1.0), 0.05)
+		_electric_tween.tween_property(sprite, "modulate", Color(2.2, 3.2, 4.8, 1.0), 0.04)
+		_electric_tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
 
 func set_left_pressed(pressed: bool) -> void:
 	hold_left = pressed
@@ -63,7 +79,6 @@ func _input(event: InputEvent) -> void:
 			_drag_target_x = clampf(event.position.x, arena_min_x, arena_max_x)
 		return
 
-	# --- MOUSE (Desktop / Debug) ---
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			if _is_in_drag_zone(event.position.x):
@@ -116,7 +131,6 @@ func _physics_process(delta: float) -> void:
 		if direction != 0.0:
 			var reversing := signf(velocity.x) != 0.0 and signf(velocity.x) != direction
 			rate = button_acceleration * (button_turn_multiplier if reversing else 1.0)
-
 		velocity.x = move_toward(velocity.x, target_vx, rate * delta)
 
 	velocity.y = 0.0

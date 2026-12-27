@@ -113,6 +113,16 @@ func _physics_process(delta: float) -> void:
 		_paddle_cooldown = paddle_rehit_cooldown
 		
 		var paddle_node := collider as Node2D
+
+		# Attiva la scarica elettrica visiva sul paddle
+		if paddle_node.has_method("trigger_electric_discharge"):
+			paddle_node.trigger_electric_discharge()
+		
+		# Riproduce il suono della bobina di Tesla (tramite il nodo audio in game.gd)
+		var game_node := get_parent()
+		if game_node.has_node("AudioTeslaHit"):
+			game_node.get_node("AudioTeslaHit").play()
+
 		var paddle_half_w := maxf(_get_shape_half_extent(paddle_node, "x"), 1.0)
 		var paddle_half_h := _get_shape_half_extent(paddle_node, "y")
 		var ball_radius := _get_shape_half_extent(self, "y")
